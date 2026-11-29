@@ -685,6 +685,9 @@
             const params = new URLSearchParams(window.location.search);
             const uid = params.get('uid');
             const p = params.get('p');
+            // The game passes its own platform in the link. Anything we do not
+            // recognise (including the PC port, which sends nothing) is Windows.
+            const platform = params.get('platform') === 'android' ? 'android' : 'windows';
             if (!uid || !p) return;
 
             const payload = await verifyPayload(p);
@@ -748,7 +751,7 @@
                         const res = await fetch(`${WORKER_URL}/submit`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ uid, p, name }),
+                            body: JSON.stringify({ uid, p, name, platform }),
                         });
                         const data = await res.json();
                         if (data.error === 'name_taken') {
@@ -821,7 +824,7 @@
                     const res = await fetch(`${WORKER_URL}/submit`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ uid, p, name: existing.name }),
+                        body: JSON.stringify({ uid, p, name: existing.name, platform }),
                     });
                     const data = await res.json();
                     if (data.ok) {
