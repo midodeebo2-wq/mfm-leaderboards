@@ -305,6 +305,24 @@
             gap: 10px;
         }
         .player-name .crown { font-size: 18px; filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.5)); }
+        .player-name .name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* Platform badge (icons: Font Awesome Free, CC BY 4.0) */
+        .platform-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 19px;
+            height: 19px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            flex: 0 0 auto;
+            opacity: 0.85;
+        }
+        .platform-badge svg { width: 11px; height: 11px; display: block; fill: currentColor; }
+        .platform-badge.windows { color: #7cc4ff; }
+        .platform-badge.android { color: #8ee36b; }
 
         .player-score {
             text-align: right;
@@ -563,6 +581,23 @@
         // Worker URL — update after deploying to Cloudflare Workers
         const WORKER_URL = 'https://mfm-leaderboards.midodeebo2.workers.dev';
 
+        // Platform icons (Font Awesome Free — brands, CC BY 4.0)
+        const PLATFORM_ICONS = {
+            windows: '<svg viewBox="0 0 448 512" aria-hidden="true"><path d="M0 93.7l183.6-25.3v177.4H0V93.7zm0 324.6l183.6 25.3V268.4H0v149.9zm203.8 28L448 480V268.4H203.8v177.9zm0-380.6v180.1H448V32L203.8 65.7z"/></svg>',
+            android: '<svg viewBox="0 0 576 512" aria-hidden="true"><path d="M420.55 301.93a24 24 0 1 1 24-24 24 24 0 0 1-24 24m-265.1 0a24 24 0 1 1 24-24 24 24 0 0 1-24 24m273.7-144.48 47.94-83a10 10 0 1 0-17.27-10h0l-48.54 84.07a301.25 301.25 0 0 0-246.56 0L116.18 64.45a10 10 0 1 0-17.27 10h0l47.94 83C64.53 202.22 8.24 285.55 0 384h576c-8.24-98.45-64.54-181.78-146.85-226.55"/></svg>'
+        };
+
+        // Old entries have no platform field yet — they are all Windows.
+        function platformOf(player) {
+            return player && player.platform === 'android' ? 'android' : 'windows';
+        }
+
+        function platformBadge(player) {
+            const platform = platformOf(player);
+            const label = platform === 'android' ? 'Android' : 'Windows';
+            return `<span class="platform-badge ${platform}" title="${label}" aria-label="${label}">${PLATFORM_ICONS[platform]}</span>`;
+        }
+
         async function fetchLeaderboard() {
             const body = document.getElementById('leaderboardBody');
             try {
@@ -592,7 +627,7 @@
                     const stage = player.stage ? `Ch${player.chapter || '?'}-${player.stage}` : '-';
                     html += `<div class="${cls}" style="animation-delay:${delay}s">
                         <div class="rank">${medal}${rank}</div>
-                        <div class="player-name">${prefix}${esc(player.name)}</div>
+                        <div class="player-name">${prefix}<span class="name-text">${esc(player.name)}</span>${platformBadge(player)}</div>
                         <div class="player-score">${player.score.toLocaleString()}</div>
                         <div class="player-stage">${stage}</div>
                     </div>`;
