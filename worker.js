@@ -77,11 +77,15 @@ export default {
                 }
 
                 // Write to Firebase
+                const platform = (body.platform === 'android' || body.platform === 'windows')
+                    ? body.platform
+                    : ((existing && existing.platform) || 'windows');
                 await firebaseSet(uid, {
                     name: name,
                     score: payload.score,
                     chapter: payload.ch,
                     stage: payload.st,
+                    platform: platform,
                 }, env);
 
                 // Get rank
@@ -234,6 +238,7 @@ async function firebaseGet(uid, env) {
         score: parseInt(data.fields.score?.integerValue || '0'),
         chapter: parseInt(data.fields.chapter?.integerValue || '1'),
         stage: parseInt(data.fields.stage?.integerValue || '1'),
+        platform: data.fields.platform?.stringValue || 'windows',
     };
 }
 
@@ -247,6 +252,7 @@ async function firebaseSet(uid, data, env) {
             score: { integerValue: data.score.toString() },
             chapter: { integerValue: (data.chapter || 1).toString() },
             stage: { integerValue: (data.stage || 1).toString() },
+            platform: { stringValue: data.platform === 'android' ? 'android' : 'windows' },
         }
     };
     await fetch(docUrl, {
@@ -311,6 +317,7 @@ async function firebaseGetLeaderboard(env) {
             score: parseInt(f.score?.integerValue || '0'),
             chapter: parseInt(f.chapter?.integerValue || '1'),
             stage: parseInt(f.stage?.integerValue || '1'),
+            platform: f.platform?.stringValue || 'windows',
         };
     });
     players.sort((a, b) => b.score - a.score);
